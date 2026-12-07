@@ -84,16 +84,22 @@ public sealed class ProductsControllerTests : IDisposable
     }
 
     [Theory]
-    [InlineData("MONITOR")]
-    [InlineData("monitor")]
-    public async Task GetProducts_WithTypeFilter_ReturnsOnlyThatType(string type)
+    [InlineData("CPU", 1)]
+    [InlineData("cpu", 1)]
+    [InlineData("MONITOR", 1)]
+    [InlineData("monitor", 1)]
+    [InlineData("PeRiPhArAlS", 1)]
+    [InlineData("external", 0)]
+    public async Task GetProducts_WithTypeFilter_AcceptsValidNamesCaseInsensitively(
+        string type,
+        int expectedCount)
     {
         ActionResult<IEnumerable<Product>> result = await _controller.GetProduct(search: null, type: type);
 
         List<Product> products = ProductsFrom(result);
-        Product single = Assert.Single(products);
-        Assert.Equal(ProductType.MONITOR, single.ProductType);
-        Assert.Equal(2, single.Id);
+        Assert.True(Enum.TryParse<ProductType>(type, ignoreCase: true, out ProductType expectedType));
+        Assert.Equal(expectedCount, products.Count);
+        Assert.All(products, product => Assert.Equal(expectedType, product.ProductType));
     }
 
     [Fact]
@@ -115,6 +121,18 @@ public sealed class ProductsControllerTests : IDisposable
 
         BadRequestObjectResult badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Equal("Unknown product type 'NOPE'.", badRequest.Value);
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("4")]
+    [InlineData("123")]
+    public async Task GetProducts_WithUndefinedNumericType_ReturnsBadRequest(string type)
+    {
+        ActionResult<IEnumerable<Product>> result = await _controller.GetProduct(search: null, type: type);
+
+        BadRequestObjectResult badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Equal($"Unknown product type '{type}'.", badRequest.Value);
     }
 
     // ------------------------------------------------------------- GET by id

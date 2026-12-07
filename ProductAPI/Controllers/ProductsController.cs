@@ -34,7 +34,8 @@ public class ProductsController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(type))
         {
-            if (!Enum.TryParse<ProductType>(type, ignoreCase: true, out ProductType productType))
+            if (!Enum.TryParse<ProductType>(type, ignoreCase: true, out ProductType productType)
+                || !Enum.IsDefined(productType))
             {
                 return BadRequest($"Unknown product type '{type}'.");
             }
