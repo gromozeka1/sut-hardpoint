@@ -64,8 +64,9 @@ Base URL (local): `http://localhost:5044`
 | PUT | `api/products/{id}` | `204 No Content` | `400` id mismatch/validation, `404`, `409` duplicate name |
 | DELETE | `api/products/{id}` | `204 No Content` | `404` |
 
-- `search` is a case-insensitive substring match on `Name`; `type` is an exact `ProductType`
-  match; both combine with AND; no matches returns `200 []`, never `404`.
+- `search` is a case-insensitive substring match on `Name`; `type` is a case-insensitive match
+  on a defined `ProductType` name; unknown names and undefined numeric values return `400`.
+  Both filters combine with AND; no matches returns `200 []`, never `404`.
 - JSON is camelCase; **enum values serialize as numbers**.
 - Duplicate names return `409` with an RFC 7807 `ProblemDetails` body (`Title`, `Detail`,
   `Status`) — not an opaque `500`. The UI surfaces `Detail` as a `ModelState` error.

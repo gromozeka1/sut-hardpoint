@@ -136,7 +136,8 @@ Base URL (local): `http://localhost:5044`
 | PUT | `api/products/{id}` | `204 No Content` | `400` id mismatch, `404`, `409` name conflict |
 | DELETE | `api/products/{id}` | `204 No Content` | `404` |
 
-`search` matches `Name` (case-insensitive substring), `type` matches `ProductType`.
+`search` matches `Name` (case-insensitive substring). `type` matches a defined `ProductType`
+name case-insensitively; unknown names and undefined numeric values return `400`.
 
 ### Seed data
 
